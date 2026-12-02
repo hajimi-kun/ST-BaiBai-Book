@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+  测试台外框:左侧控制面板,右侧内嵌假酒馆页面(iframe)。
+  面板通过 iframe.contentWindow.bench 驱动假酒馆;改 iframe 宽度即可切手机/桌面布局。
+-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>柏宝书 · 本地测试台</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/bench/frame/frame.css">
+</head>
+
+<body>
+    <aside id="panel">
+        <header id="panel-head">
+            <h1>柏宝书测试台</h1>
+            <div id="status" class="status">
+                <div class="status-row">
+                    <span id="st-build" class="pill" data-tone="idle">构建:读取中…</span>
+                    <span id="st-plugin" class="pill" data-tone="idle">插件:读取中…</span>
+                </div>
+                <div id="st-build-error" class="status-error" hidden></div>
+                <div id="st-chat" class="status-sub">—</div>
+                <div id="st-note" class="status-note" hidden></div>
+            </div>
+        </header>
+
+        <section class="group">
+            <h2>视口</h2>
+            <div class="row" id="viewport-presets" role="group" aria-label="视口预设"></div>
+            <label class="check"><input type="checkbox" id="viewport-landscape"> 手机预设用横屏</label>
+            <p class="hint">酒馆的移动端样式在 1000px 以下生效,插件的手机布局在 640px 以下生效。</p>
+        </section>
+
+        <section class="group">
+            <h2>外观</h2>
+            <label class="field">酒馆主题
+                <select id="theme-select"></select>
+            </label>
+            <label class="field">背景
+                <select id="background-select"></select>
+            </label>
+            <label class="check"><input type="checkbox" id="pref-dim"> 调淡已隐藏的楼层</label>
+            <label class="check"><input type="checkbox" id="pref-swipe-all"> 所有楼层显示翻页箭头</label>
+            <label class="check"><input type="checkbox" id="pref-auto-open"> 刷新后自动打开插件窗口</label>
+        </section>
+
+        <section class="group">
+            <h2>插件界面</h2>
+            <div class="row" id="page-buttons" role="group" aria-label="打开到指定页"></div>
+            <div class="row">
+                <button type="button" id="btn-close-plugin" class="secondary">关闭窗口</button>
+                <button type="button" id="btn-reload" class="secondary">重载假酒馆</button>
+            </div>
+            <h3>宿主侧入口(插件的设置项,改动后重载)</h3>
+            <div class="row wraps" id="plugin-ui-toggles"></div>
+        </section>
+
+        <section class="group">
+            <h2>剧本</h2>
+            <div class="row wraps">
+                <button type="button" id="btn-send" data-act="sendNext">发送下一条</button>
+                <button type="button" id="btn-generate" data-act="generateNext">让 AI 回复</button>
+                <button type="button" id="btn-append" data-act="appendAi" class="secondary">只追加 AI 楼</button>
+                <button type="button" id="btn-backlog" data-act="makeBacklog" class="secondary">制造积压</button>
+            </div>
+            <p class="hint" id="script-progress"></p>
+            <h3>楼层</h3>
+            <label class="field">选一层
+                <select id="floor-select"></select>
+            </label>
+            <div class="row wraps">
+                <button type="button" id="btn-swipe-left" class="secondary">← 上一页</button>
+                <button type="button" id="btn-swipe-right" class="secondary">下一页 →</button>
+                <button type="button" id="btn-delete-floor" class="danger">删除这一层</button>
+            </div>
+            <label class="field">正文(改完点保存,会触发插件的「消息已编辑」处理)
+                <textarea id="floor-text" rows="6" spellcheck="false"></textarea>
+            </label>
+            <div class="row">
+                <button type="button" id="btn-edit-floor" class="secondary">保存正文</button>
+            </div>
+            <h3>对话</h3>
+            <label class="field">切换到
+                <select id="chat-select"></select>
+            </label>
+            <div class="row wraps">
+                <button type="button" id="btn-reset-chat" class="secondary">恢复当前剧本</button>
+                <button type="button" id="btn-new-chat" class="secondary">新建对话(只有开场白)</button>
+            </div>
+            <p class="hint">「带数据创建新对话」请用插件自己的按钮,这里的新建只是酒馆的原生动作。</p>
+        </section>
+
+        <section class="group">
+            <h2>假模型</h2>
+            <label class="field">返回方式
+                <select id="mode-select"></select>
+            </label>
+            <p class="hint" id="mode-hint"></p>
+            <div class="row">
+                <button type="button" id="btn-release">放行卡住的请求</button>
+                <span id="hanging" class="hint"></span>
+            </div>
+            <p class="hint">「跟随主 API」和副 API 渠道两条路径都由它应答,不会访问网络。</p>
+        </section>
+
+        <section class="group">
+            <h2>查看器</h2>
+            <div class="tabs" id="viewer-tabs" role="tablist">
+                <button type="button" role="tab" data-tab="requests" aria-selected="true">请求记录</button>
+                <button type="button" role="tab" data-tab="injections" aria-selected="false">注入槽位</button>
+                <button type="button" role="tab" data-tab="events" aria-selected="false">事件日志</button>
+                <button type="button" role="tab" data-tab="registrations" aria-selected="false">注册结果</button>
+            </div>
+            <div class="viewer">
+                <div class="viewer-list" id="viewer-list"></div>
+                <div class="viewer-detail" id="viewer-detail"><p class="hint">点左边的一条查看内容。</p></div>
+            </div>
+            <div class="row">
+                <button type="button" id="btn-clear-viewer" class="secondary">清空当前列表</button>
+                <span id="viewer-count" class="hint"></span>
+            </div>
+        </section>
+
+        <section class="group">
+            <h2>状态</h2>
+            <div class="row wraps">
+                <button type="button" id="btn-export" class="secondary">导出 JSON</button>
+                <label class="button-like secondary">导入 JSON<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+                <button type="button" id="btn-reset-all" class="danger">全部重置</button>
+            </div>
+            <p class="hint">状态存在浏览器的本地存储里,只对 127.0.0.1:18790 这一个地址有效。「全部重置」清掉它并回到初始剧本。</p>
+        </section>
+    </aside>
+
+    <main id="stage">
+        <div id="frame-wrap">
+            <iframe id="tavern" src="/tavern" title="假酒馆页面"></iframe>
+            <div id="stage-overlay" hidden></div>
+        </div>
+    </main>
+
+    <script type="module" src="/bench/frame/frame.js"></script>
+</body>
+
+</html>

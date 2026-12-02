@@ -12,7 +12,9 @@
     "test:vector-depth": "node scripts/test-vector-depth.mjs",
     "test:memory": "node scripts/test-memory-regressions.mjs",
     "prewatch": "node scripts/sync-version.mjs",
-    "watch": "vite build --watch --mode development"
+    "watch": "vite build --watch --mode development",
+    "bench": "node bench/serve.mjs",
+    "bench:check": "node bench/selfcheck.mjs"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.7",

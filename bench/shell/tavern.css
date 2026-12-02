@@ -1,0 +1,41 @@
+/* 测试台补的少量样式:只管酒馆靠脚本、Popper 才做得到的事,以及测试台自己的视觉辅助。 */
+
+/* 魔法棒菜单:酒馆用 Popper 定位(内联 position: fixed),测试台由 boot.js 写位置,这里只兜个底 */
+#extensionsMenu {
+  position: fixed;
+}
+
+/*
+ * 已隐藏楼(被插件 /hide 过的楼层)调淡。
+ * 酒馆原样是全亮 + 一个幽灵图标(表示对 AI 不可见),二十来楼摆在一起看不出「滑动窗口」;
+ * 调淡的只是正文和头像,楼内摘要面板保持清晰。可在测试台面板里关掉,回到酒馆原样。
+ */
+body.bench-dim-hidden .mes[is_system="true"] :is(.mes_text, .mesAvatarWrapper) {
+  opacity: 0.4;
+}
+
+/* 楼层号:酒馆默认不显示;测试台默认显示,方便在面板里挑楼层。给一个可点的样子 */
+.mes .mesIDDisplay {
+  cursor: pointer;
+}
+.mes .mesIDDisplay:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* 启动失败的提示 */
+.bench-notice {
+  position: fixed;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  z-index: 40000;
+  max-width: min(90vw, 720px);
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #3a1d1d;
+  color: #ffd9d9;
+  border: 1px solid #a55;
+  font-size: 14px;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  假酒馆页面:只保留聊天相关的骨架,结构、id、class 照抄酒馆 1.17.0 的 public/index.html。
+  样式、字体、图标、jQuery、toastr 全部只读引用本机酒馆 public/ 下的文件(路径与酒馆相同)。
+  可以单独打开这一页(http://127.0.0.1:18790/tavern)配合开发者工具调试。
+-->
+<html>
+
+<head>
+    <title>SillyTavern(测试台)</title>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#333">
+    <style>
+        /* 与酒馆一致的关键样式:页面底色 */
+        body {
+            background-color: rgb(36, 36, 37);
+        }
+    </style>
+    <script>
+        // 照酒馆:把视口高度写进 --doc-height,输入区的高度计算依赖它
+        (function () {
+            var setHeight = function () {
+                document.documentElement.style.setProperty('--doc-height', window.innerHeight + 'px');
+            };
+            setHeight();
+            window.addEventListener('resize', setHeight);
+        })();
+    </script>
+    <!--
+      样式表的引入顺序与酒馆 index.html 的 <head> 一致,路径也相同:
+      测试台把本机酒馆 public/ 下的文件原样(只读)挂在根路径上。
+    -->
+    <link href="webfonts/NotoSans/stylesheet.css" rel="stylesheet">
+    <link href="webfonts/NotoSansMono/stylesheet.css" rel="stylesheet">
+    <link href="css/fontawesome.min.css" rel="stylesheet">
+    <link href="css/solid.min.css" rel="stylesheet">
+    <link href="css/brands.min.css" rel="stylesheet">
+    <link href="css/jquery-ui.min.css" rel="stylesheet">
+    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <!-- 插件的「快速回复按钮」外观完全靠酒馆内置快速回复扩展的样式,酒馆启用该扩展时才会加载;这里直接引上 -->
+    <link href="scripts/extensions/quick-reply/style.css" rel="stylesheet">
+    <link href="css/toggle-dependent.css" rel="stylesheet">
+    <link href="css/mobile-styles.css" rel="stylesheet">
+    <link href="css/user.css" rel="stylesheet">
+    <!-- 测试台自己补的少量样式(已隐藏楼的淡化等) -->
+    <link href="/bench/shell/tavern.css" rel="stylesheet">
+</head>
+
+<body class="no-blur no-timestamps no-tokenCount no-modelIcons">
+    <div id="bg1" class="cover"></div>
+
+    <!-- 顶栏:各抽屉的按钮。抽屉内容面板与测试无关,不画。 -->
+    <div id="top-bar"></div>
+    <div id="top-settings-holder">
+        <div id="ai-config-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="leftNavDrawerIcon" class="drawer-icon fa-solid fa-sliders fa-fw closedIcon" title="AI Response Configuration"></div>
+            </div>
+        </div>
+        <div id="sys-settings-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="API-status-top" class="drawer-icon fa-solid fa-plug-circle-exclamation fa-fw closedIcon" title="API Connections"></div>
+            </div>
+        </div>
+        <div id="advanced-formatting-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div class="drawer-icon fa-solid fa-font fa-fw closedIcon" title="AI Response Formatting"></div>
+            </div>
+        </div>
+        <div id="WI-SP-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="WIDrawerIcon" class="drawer-icon fa-solid fa-book-atlas fa-fw closedIcon" title="World Info"></div>
+            </div>
+        </div>
+        <div id="user-settings-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div class="drawer-icon fa-solid fa-user-cog fa-fw closedIcon" title="User Settings"></div>
+            </div>
+        </div>
+        <div id="backgrounds-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div class="drawer-icon fa-solid fa-panorama fa-fw closedIcon"></div>
+            </div>
+        </div>
+        <div id="extensions-settings-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div class="drawer-icon fa-solid fa-cubes fa-fw closedIcon" title="Extensions"></div>
+            </div>
+        </div>
+        <div id="persona-management-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div class="drawer-icon fa-solid fa-face-smile fa-fw closedIcon" title="Persona Management"></div>
+            </div>
+        </div>
+        <div id="rightNavHolder">
+            <div id="rightNavDrawerIcon" class="drawer-icon fa-solid fa-address-card fa-fw closedIcon" title="Character List"></div>
+        </div>
+    </div>
+
+    <!-- 聊天区 + 输入区 -->
+    <div id="sheld">
+        <div id="sheldheader" class="fa-solid fa-grip drag-grabber"></div>
+        <div id="chat"></div>
+        <div id="form_sheld">
+            <div id="send_form">
+                <div id="nonQRFormItems">
+                    <div id="leftSendForm" class="alignContentCenter">
+                        <!-- 魔法棒按钮:酒馆是脚本插进来的,菜单里有可见项才显示 -->
+                        <div id="extensionsMenuButton" style="display: none;" class="fa-solid fa-magic-wand-sparkles interactable" title="Extensions" tabindex="0"></div>
+                        <div id="options_button" class="fa-solid fa-bars interactable"></div>
+                    </div>
+                    <textarea id="send_textarea" name="text" class="mdHotkeys" placeholder="Type a message, or /? for help" data-i18n="[placeholder]Type a message, or /? for help"></textarea>
+                    <div id="rightSendForm" class="alignContentCenter">
+                        <div id="mes_stop" title="Abort request" class="mes_stop" style="display: none;">
+                            <i class="fa-solid fa-circle-stop"></i>
+                        </div>
+                        <div id="send_but" class="fa-solid fa-paper-plane interactable" title="Send a message"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 魔法棒菜单(酒馆把它挂在 body 末尾,靠 Popper 定位到按钮上方) -->
+    <div id="extensionsMenu" class="options-content" style="display: none;"></div>
+
+    <!-- 消息模板:与酒馆 #message_template 相同的结构(省掉了与显示无关的按钮) -->
+    <template id="message_template">
+        <div class="mes" mesid="" ch_name="" is_user="" is_system="" bookmark_link="">
+            <div class="for_checkbox"></div>
+            <input type="checkbox" class="del_checkbox">
+            <div class="mesAvatarWrapper">
+                <div class="avatar">
+                    <img src="" alt="">
+                </div>
+                <div class="mesIDDisplay"></div>
+                <div class="mes_timer"></div>
+                <div class="tokenCounterDisplay"></div>
+            </div>
+            <div class="swipe_left fa-solid fa-chevron-left"></div>
+            <div class="mes_block">
+                <div class="ch_name flex-container justifySpaceBetween">
+                    <div class="flex-container flex1 alignitemscenter">
+                        <div class="flex-container alignItemsBaseline">
+                            <span class="name_text"></span>
+                            <i class="mes_ghost fa-solid fa-ghost" title="This message is invisible for the AI"></i>
+                            <small class="timestamp"></small>
+                        </div>
+                    </div>
+                    <div class="mes_buttons">
+                        <div title="Message Actions" class="mes_button extraMesButtonsHint fa-solid fa-ellipsis"></div>
+                        <div class="extraMesButtons">
+                            <div title="Exclude message from prompts" class="mes_button mes_hide fa-solid fa-eye"></div>
+                            <div title="Include message in prompts" class="mes_button mes_unhide fa-solid fa-eye-slash"></div>
+                            <div title="Copy" class="mes_button mes_copy fa-solid fa-copy"></div>
+                        </div>
+                        <div title="Edit" class="mes_button mes_edit fa-solid fa-pencil"></div>
+                    </div>
+                </div>
+                <div class="mes_text"></div>
+                <div class="mes_media_wrapper"></div>
+                <div class="mes_file_wrapper"></div>
+                <div class="mes_bias"></div>
+            </div>
+            <div class="flex-container swipeRightBlock flexFlowColumn flexNoGap">
+                <div class="swipe_right fa-solid fa-chevron-right"></div>
+                <div class="swipes-counter"></div>
+            </div>
+        </div>
+    </template>
+
+    <script src="lib/jquery-3.5.1.min.js"></script>
+    <script src="lib/toastr.min.js"></script>
+    <script type="module" src="/bench/host/boot.js"></script>
+</body>
+
+</html>

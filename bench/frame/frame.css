@@ -1,0 +1,428 @@
+/* 测试台外框的样式:只作用于控制面板,不进假酒馆页面(它在 iframe 里,样式互不相通)。 */
+:root {
+  --bg: #1b1d21;
+  --panel: #22252b;
+  --panel-2: #2a2e35;
+  --line: #343941;
+  --ink: #e6e8ec;
+  --ink-soft: #a7adb8;
+  --ink-muted: #7b8391;
+  --accent: #5b8fd6;
+  --ok: #4fae74;
+  --warn: #d9a441;
+  --danger: #d96b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+
+/* ---------- 左侧面板 ---------- */
+#panel {
+  flex: 0 0 372px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+#panel-head h1 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.group h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.group h3 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.hint {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+button,
+.button-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover,
+.button-like:hover {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
+button.secondary,
+.button-like.secondary {
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+button.danger {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.field {
+  display: block;
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #17191d;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.field textarea {
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.check input {
+  margin: 0;
+}
+
+/* ---------- 状态区 ---------- */
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--panel-2);
+  color: var(--ink-soft);
+}
+
+.pill[data-tone='ok'] {
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+  color: var(--ok);
+}
+
+.pill[data-tone='busy'] {
+  background: color-mix(in srgb, var(--warn) 24%, transparent);
+  color: var(--warn);
+}
+
+.pill[data-tone='bad'] {
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  color: var(--danger);
+}
+
+.status-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.status-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.status-error {
+  margin-top: 6px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 7px;
+  background: #3a1d1d;
+  color: #ffd9d9;
+  font: 12px/1.45 Consolas, 'Cascadia Mono', monospace;
+  white-space: pre-wrap;
+}
+
+/* ---------- 右侧舞台 ---------- */
+#stage {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  padding: 16px;
+  display: flex;
+  /* 用子元素的 margin:auto 居中:固定尺寸的框比舞台还高时,align-items:center 会把顶部裁掉 */
+  overflow: auto;
+  background-color: #121316;
+  background-image:
+    linear-gradient(45deg, #1a1c20 25%, transparent 25%, transparent 75%, #1a1c20 75%),
+    linear-gradient(45deg, #1a1c20 25%, transparent 25%, transparent 75%, #1a1c20 75%);
+  background-position: 0 0, 10px 10px;
+  background-size: 20px 20px;
+}
+
+#frame-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: auto;
+  background: #000;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+
+#frame-wrap.is-fixed {
+  flex: 0 0 auto;
+}
+
+#tavern {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgb(36, 36, 37);
+}
+
+#stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.74);
+  color: var(--ink);
+  font-size: 14px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+#stage-overlay[data-tone='bad'] {
+  color: #ffb3b3;
+}
+
+/* 动作进行中:面板整体变灰,只有「放行」还能点(卡住的请求要靠它解开) */
+body.is-busy #panel button:not(#btn-release),
+body.is-busy #panel select,
+body.is-busy #panel textarea,
+body.is-busy #panel .check {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---------- 查看器 ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.tabs [role='tab'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.tabs [aria-selected='true'] {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  height: 380px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.viewer-list,
+.viewer-detail {
+  min-width: 0;
+  overflow: auto;
+  padding: 6px;
+  font: 12px/1.5 Consolas, 'Cascadia Mono', monospace;
+}
+
+.viewer-list {
+  border-right: 1px solid var(--line);
+  background: #1d2025;
+}
+
+.viewer-detail {
+  background: #17191d;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.viewer-item {
+  display: block;
+  width: 100%;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewer-item:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+.viewer-item[aria-current='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+}
+
+.viewer-item .muted {
+  color: var(--ink-muted);
+}
+
+.viewer-item .ok {
+  color: var(--ok);
+}
+
+.viewer-item .bad {
+  color: var(--danger);
+}
+
+.viewer-item .busy {
+  color: var(--warn);
+}
+
+.viewer-event {
+  padding: 3px 7px;
+  color: var(--ink-soft);
+  border-bottom: 1px solid #262a30;
+}
+
+.viewer-event .ev {
+  color: var(--accent);
+}
+
+.msg {
+  margin: 6px 0;
+}
+
+.msg summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.msg pre {
+  margin: 4px 0 0;
+  padding: 6px;
+  border-radius: 5px;
+  background: #202329;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detail-title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 600 12px/1.5 system-ui, 'Microsoft YaHei', sans-serif;
+}
+
+/* ---------- 窄宿主窗口:面板挪到上面 ---------- */
+@media (max-width: 980px) {
+  body {
+    flex-direction: column;
+  }
+
+  #panel {
+    flex: 0 0 auto;
+    width: auto;
+    height: 46vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #stage {
+    height: 54vh;
+    padding: 8px;
+  }
+}
