@@ -1,0 +1,7 @@
+# 提示词正文经 ?raw 原样进包,检出时是什么换行,发给模型的提示词就是什么换行。
+# 固定 LF,保证各平台构建出的 dist 与官方一致(Windows autocrlf=true 检出会带 CRLF,
+# 且 prompts.test「资料包装逐字一致」会失败)。
+src/memory/prompts/*.txt text eol=lf
+
+# scripts/sync-version.mjs 每次构建都用 LF 重写它;检出为 LF,git 才不会误报修改。
+manifest.json text eol=lf
